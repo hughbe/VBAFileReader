@@ -16,16 +16,14 @@ public struct DesignerModule {
     public let storage: CompoundFileStorage
     
     public init(storage: CompoundFileStorage) throws {
-        var storage = storage
-
         /// [MS-OVBA] 2.2.11 VBFrame Stream
         /// A stream that specifies designer module properties. MUST contain data as specified by VBFrame Stream (section 2.3.5). Name of
         /// this stream MUST start with the UTF-16 character 0x0003 followed by the UTF-16 string "VBFrame" (case-insensitive).
-        guard let frameStorage = storage.children["\u{0003}VBFrame"] else {
+        guard let frameStorage = storage["\u{0003}VBFrame"] else {
             throw VBAFileError.corrupted
         }
         
-        var frameDataStream = frameStorage.dataStream
+        var frameDataStream = try frameStorage.readDataStream()
         self.frame = try VBFrame(dataStream: &frameDataStream, count: frameDataStream.count)
         
         self.storage = storage
