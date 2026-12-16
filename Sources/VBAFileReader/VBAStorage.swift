@@ -20,26 +20,24 @@ public struct VBAStorage {
     public let srpStreams: [CompoundFileStorage]
     
     public init(storage: CompoundFileStorage) throws {
-        var storage = storage
-        
         /// [MS-OVBA] 2.2.3 _VBA_PROJECT Stream
         /// A stream that specifies the version-dependent project information. MUST have the name "_VBA_PROJECT" (case-insensitive). MUST
         /// contain data as specified by _VBA_PROJECT Stream (section 2.3.4.1).
-        guard let projectStorage = storage.children["_VBA_PROJECT"] else {
+        guard let projectStorage = storage["_VBA_PROJECT"] else {
             throw VBAFileError.corrupted
         }
         
-        var projectDataStream = projectStorage.dataStream
+        var projectDataStream = try projectStorage.readDataStream()
         self.project = try _VBA_PROJECT(dataStream: &projectDataStream, count: projectDataStream.count)
         
         /// [MS-OVBA] 2.2.4 dir Stream
         /// A stream that specifies VBA project properties, project references, and module properties. MUST have the name "dir" (case-insensitive).
         /// MUST contain data as specified by dir Stream (section 2.3.4.2).
-        guard let dirStorage = storage.children["dir"] else {
+        guard let dirStorage = storage["dir"] else {
             throw VBAFileError.corrupted
         }
         
-        var dirDataStreamCompressed = dirStorage.dataStream
+        var dirDataStreamCompressed = try dirStorage.readDataStream()
         var dirDataStream = DataStream(try VBACompression.decompress(dataStream: &dirDataStreamCompressed))
         self.dir = try DirStream(dataStream: &dirDataStream)
         
@@ -49,11 +47,11 @@ public struct VBAStorage {
         var modules: [String: ModuleStream] = [:]
         modules.reserveCapacity(Int(self.dir.modulesRecord.count))
         for module in self.dir.modulesRecord.modules {
-            guard let storage = storage.children[module.nameRecord.moduleName] else {
+            guard let storage = storage[module.nameRecord.moduleName] else {
                 continue
             }
             
-            var dataStream = storage.dataStream
+            var dataStream = try storage.readDataStream()
             let moduleStream = try ModuleStream(dataStream: &dataStream,
                                                 offset: Int(module.offsetRecord.textOffset),
                                                 count: dataStream.count)

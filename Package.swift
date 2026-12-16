@@ -14,7 +14,7 @@ let package = Package(
     dependencies: [
         // Dependencies declare other packages that this package depends on.
         .package(url: "https://github.com/hughbe/DataStream", from: "2.0.0"),
-        .package(url: "https://github.com/hughbe/CompoundFileReader", from: "1.0.0"),
+        .package(url: "https://github.com/hughbe/CompoundFileReader", from: "2.1.1"),
         .package(url: "https://github.com/hughbe/WindowsDataTypes", from: "1.0.0"),
         .package(name: "BitField", url: "https://github.com/hughbe/SwiftBitField", from: "1.0.0"),
     ],
